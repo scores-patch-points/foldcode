@@ -26,6 +26,15 @@ export function configureApplication() {
   const features = app.commandLine.getSwitchValue("enable-features")
   app.commandLine.appendSwitch("enable-features", features ? `${jsCallStackFeature},${features}` : jsCallStackFeature)
 
+  // Chromium talks to nothing but the pages and servers the person uses: no component updates, safe-browsing lookups,
+  // domain-reliability beacons, network prediction or field trials. The app updates Chromium by updating itself.
+  app.commandLine.appendSwitch("disable-background-networking")
+  app.commandLine.appendSwitch("disable-component-update")
+  app.commandLine.appendSwitch("disable-domain-reliability")
+  app.commandLine.appendSwitch("no-pings")
+  app.commandLine.appendSwitch("disable-sync")
+  app.commandLine.appendSwitch("disable-features", "NetworkPrediction,OptimizationHints,MediaRouter,Translate,InterestFeedContentSuggestions")
+
   if (!app.isPackaged)
     app.commandLine.appendSwitch("remote-debugging-port", process.env.OPENCODE_DESKTOP_REMOTE_DEBUGGING_PORT ?? "9222")
 
