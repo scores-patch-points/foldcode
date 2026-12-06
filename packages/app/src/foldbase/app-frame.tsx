@@ -1,5 +1,6 @@
 import { useNavigate } from "@solidjs/router"
 import { createSignal, onCleanup, onMount, Show } from "solid-js"
+import { usePlatform } from "@/runtime/platform/platform"
 
 // Foldbase is the EODB app (scores-patch-points/eodb). It is a plain static app, so this shows it full-window and adds
 // the one thing it does not have: Code, which opens foldcode's coding agent. The app itself is copied in at build time
@@ -7,8 +8,14 @@ import { createSignal, onCleanup, onMount, Show } from "solid-js"
 
 const BASE = `${import.meta.env.BASE_URL}foldbase-app/`
 
+type HostFetch = (url: string) => Promise<{ status: number; contentType: string; body: string }>
+
+const devFetchText: HostFetch = (url) =>
+  fetch(`/__host-fetch?url=${encodeURIComponent(url)}`).then((response) => response.json())
+
 export function FoldbaseApp() {
   const navigate = useNavigate()
+  const platform = usePlatform()
   const [missing, setMissing] = createSignal(false)
   let observer: MutationObserver | undefined
 
@@ -25,8 +32,15 @@ export function FoldbaseApp() {
   // Same origin, so the sidebar can be reached. The app redraws it from scratch on every change, so keep the item present.
   const attach = (frame: HTMLIFrameElement) => {
     const doc = frame.contentDocument
-    const win = frame.contentWindow as (Window & { PHOSPHOR?: Record<string, string> }) | null
+    const win = frame.contentWindow as
+      | (Window & { PHOSPHOR?: Record<string, string>; foldbaseHost?: { fetchText: HostFetch } })
+      | null
     if (!doc || !win) return
+
+    // What the page may not do for itself (read another site), the host does for it: the desktop app through its main
+    // process, `vite dev` through its dev server.
+    const read = platform.hostFetchText ?? (import.meta.env.DEV ? devFetchText : undefined)
+    if (read) win.foldbaseHost = { fetchText: read }
 
     const add = () => {
       const foot = doc.querySelector("#side .side-foot")

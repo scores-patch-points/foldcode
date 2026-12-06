@@ -80,6 +80,12 @@ type PlatformBase = {
   /** Fetch override */
   fetch?: typeof fetch
 
+  /**
+   * Read a web address for the embedded Foldbase app, which as a page may not (desktop only). One GET, text back; status 0
+   * means no answer and the body says why.
+   */
+  hostFetchText?(url: string): Promise<{ status: number; contentType: string; body: string }>
+
   /** Webview zoom level (desktop only) */
   webviewZoom?: Accessor<number>
 
