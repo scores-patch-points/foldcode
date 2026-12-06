@@ -13,6 +13,7 @@ import type {
 } from "../shared/ipc-contract"
 
 export type ElectronAPI = {
+  hostFetchText(url: string): Promise<{ status: number; contentType: string; body: string }>
   awaitInitialization(): Promise<ServerReadyData>
   reconnectService(): Promise<ServerReadyData>
   consumeInitialDeepLinks(): Promise<string[]>

@@ -177,7 +177,7 @@ const getBase = (appId: string): Configuration => {
       target: ["dmg", "zip"],
     },
     protocols: {
-      name: "foldcode",
+      name: "Foldbase",
       schemes: ["opencode"],
     },
     win: {
@@ -221,7 +221,7 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "foldcode",
+        productName: "Foldbase",
         // A local dev build has no Developer ID and is signed ad-hoc (identity "-"). Under the
         // hardened runtime the nested Electron Framework then carries a different Team ID than the
         // main executable, so the app must disable library validation or it dies on launch with
@@ -242,8 +242,8 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "foldcode Beta",
-        protocols: { name: "foldcode Beta", schemes: ["opencode"] },
+        productName: "Foldbase Beta",
+        protocols: { name: "Foldbase Beta", schemes: ["opencode"] },
         publish: {
           provider: "generic",
           url: "https://opencode.ai/update/api/beta/desktop/opencode/",
@@ -258,8 +258,8 @@ export function getConfig() {
       return {
         ...base,
         appId,
-        productName: "foldcode",
-        protocols: { name: "foldcode", schemes: ["opencode"] },
+        productName: "Foldbase",
+        protocols: { name: "Foldbase", schemes: ["opencode"] },
         publish: {
           provider: "generic",
           url: "https://opencode.ai/update/api/latest/desktop/opencode/",
