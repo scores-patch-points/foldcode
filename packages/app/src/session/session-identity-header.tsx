@@ -130,7 +130,7 @@ export function SessionProjectMenu(props: {
                 if (!project) return
                 server.ctx.projects.open(project.worktree)
                 layout.home.setSelection({ server: server.key, directory: project.worktree })
-                navigate("/")
+                navigate("/code")
               }}
             >
               <span class="session-project-link-content">

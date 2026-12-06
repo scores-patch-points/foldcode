@@ -217,7 +217,7 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
 
         if (nextTab === null) {
           setRecentKey(undefined)
-          navigate("/")
+          navigate("/code")
         }
 
         if (nextTab) navigateTab(nextTab)
@@ -523,7 +523,7 @@ export const { use: useTabs, provider: TabsProvider } = createSimpleContext({
                 tabs.slice(0, currentIndex).findLast((tab) => tab.type === "session")
 
               if (nextTab) navigateTab(nextTab)
-              else navigate("/")
+              else navigate("/code")
             }),
           )
 
