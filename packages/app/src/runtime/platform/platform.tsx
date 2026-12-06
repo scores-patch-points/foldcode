@@ -80,25 +80,6 @@ type PlatformBase = {
   /** Fetch override */
   fetch?: typeof fetch
 
-  /**
-   * Foldbase access through the desktop main process (desktop only). A foldbase sends no CORS headers, so the renderer
-   * cannot call one directly; the main process relays, and also owns a bundled instance it can start and stop.
-   */
-  foldbase?: {
-    request(request: {
-      url: string
-      method: string
-      path: string
-      headers: Record<string, string>
-      body?: string
-    }): Promise<{ status: number; contentType: string; body: string }>
-    instance: {
-      status(): Promise<{ available: boolean; running: boolean; url?: string; error?: string }>
-      start(): Promise<{ available: boolean; running: boolean; url?: string; error?: string }>
-      stop(): Promise<{ available: boolean; running: boolean; url?: string; error?: string }>
-    }
-  }
-
   /** Webview zoom level (desktop only) */
   webviewZoom?: Accessor<number>
 

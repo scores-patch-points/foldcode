@@ -5,9 +5,6 @@ import type {
   ClipboardImage,
   DirectoryPickerOptions,
   FatalRendererError,
-  FoldbaseInstanceStatus,
-  FoldbaseRelayRequest,
-  FoldbaseRelayResponse,
   FilePickerOptions,
   PickedFiles,
   SaveFilePickerOptions,
@@ -16,10 +13,6 @@ import type {
 } from "../shared/ipc-contract"
 
 export type ElectronAPI = {
-  foldbaseRequest(request: FoldbaseRelayRequest): Promise<FoldbaseRelayResponse>
-  foldbaseInstanceStatus(): Promise<FoldbaseInstanceStatus>
-  foldbaseInstanceStart(): Promise<FoldbaseInstanceStatus>
-  foldbaseInstanceStop(): Promise<FoldbaseInstanceStatus>
   awaitInitialization(): Promise<ServerReadyData>
   reconnectService(): Promise<ServerReadyData>
   consumeInitialDeepLinks(): Promise<string[]>

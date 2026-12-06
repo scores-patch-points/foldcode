@@ -27,7 +27,3 @@ out/
 resources/opencode-cli*
 resources/icons
 resources/*.metainfo.xml
-
-# built by `bun run foldbase:build`
-/resources/foldbase
-/resources/foldbase.exe
