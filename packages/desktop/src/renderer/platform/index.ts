@@ -48,6 +48,13 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
       return api.checkAppExists(appName)
     },
     extensions: createExtensionBridge(),
+    hostBrowser: {
+      open: (input) => api.hostBrowserOpen(input),
+      bounds: (bounds) => api.hostBrowserBounds(bounds),
+      navigate: (action) => api.hostBrowserNavigate(action),
+      state: () => api.hostBrowserState(),
+      close: () => api.hostBrowserClose(),
+    },
     hostFetchText: (url) => api.hostFetchText(url),
     hostTranscribe: {
       available: () => api.hostTranscribeAvailable(),

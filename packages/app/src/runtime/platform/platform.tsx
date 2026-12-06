@@ -104,6 +104,26 @@ type PlatformBase = {
     cancel(job: string): Promise<void>
   }
 
+  /**
+   * The Browser tool (desktop only): one page view per window, drawn by the desktop app over the box the tool lays out. Pages keep nothing:
+   * their cookies and storage are in memory and dropped on close.
+   */
+  hostBrowser?: {
+    open(input: string): Promise<void>
+    bounds(bounds: { x: number; y: number; width: number; height: number; visible: boolean }): Promise<void>
+    navigate(action: "back" | "forward" | "reload" | "stop"): Promise<void>
+    state(): Promise<{
+      open: boolean
+      url: string
+      title: string
+      loading: boolean
+      canBack: boolean
+      canForward: boolean
+      error?: string
+    }>
+    close(): Promise<void>
+  }
+
   /** Webview zoom level (desktop only) */
   webviewZoom?: Accessor<number>
 
