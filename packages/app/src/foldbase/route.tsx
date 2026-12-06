@@ -8,15 +8,16 @@ import { usePlatform } from "@/runtime/platform/platform"
 
 const STORAGE_KEY = "foldbase.connection"
 
-// The tabs are the stages of foldbase's own pipeline: emit(event) → log → fold → read_<name> → query.
-const STAGES = [
-  { id: "emit", label: "emit", title: "Emit event", note: "append to a stream", kind: "flow" },
-  { id: "log", label: "the log", title: "Log", note: "append-only truth", kind: "truth" },
-  { id: "fold", label: "fold", title: "Fold rules", note: "projections + policies", kind: "flow" },
-  { id: "models", label: "read models", title: "Read models", note: "disposable tables", kind: "read" },
-  { id: "query", label: "query", title: "Query", note: "POST /v1/query/:name", kind: "flow" },
-] as const
-type Stage = (typeof STAGES)[number]["id"]
+type Stage = "emit" | "log" | "fold" | "models" | "query" | "connect"
+
+const TITLES: Record<Stage, string> = {
+  emit: "Emit event",
+  log: "Log",
+  fold: "Fold rules",
+  models: "Read models",
+  query: "Query",
+  connect: "Connection",
+}
 
 function loadConfig(): FoldbaseConfig {
   try {
@@ -34,12 +35,13 @@ const hint = (error: unknown) =>
     ? `${error.message}\n\nFoldbase is deny-by-default: register a select policy for this read model under "fold".`
     : message(error)
 
-function Logo() {
+function Mark() {
+  // The cube from the EODB app's brand mark.
   return (
-    <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#161a21" stroke="#333b49" />
-      <path d="M8 9h16M8 15h16M8 21h9" stroke="#6ea8fe" stroke-width="3" stroke-linecap="round" />
-      <circle cx="23" cy="21" r="3" fill="#46c58e" />
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <polygon points="22.4,39.6 41.6,39.6 41.6,58.8 22.4,58.8" fill="#0b1220" opacity=".85" />
+      <polygon points="8,39.6 22.4,39.6 22.4,25.2 8,25.2" fill="#0b1220" opacity=".4" />
+      <polygon points="41.6,39.6 22.4,25.2 36.8,6 56,20.4" fill="#0b1220" />
     </svg>
   )
 }
@@ -53,6 +55,7 @@ export function FoldbaseRoute() {
   void platform.foldbase?.instance.status().then(setInstance)
   const [config, setConfig] = createStore<FoldbaseConfig>(loadConfig())
   const [stage, setStage] = createSignal<Stage>("log")
+  const [model, setModel] = createSignal<string>()
   const [nonce, setNonce] = createSignal(0)
   const plain = () => ({ ...config })
 
@@ -63,6 +66,8 @@ export function FoldbaseRoute() {
     () => foldbase.health(plain()),
   )
   const names = () => (health.error ? [] : (health()?.projections ?? []))
+  const state = () => (health.loading ? "wait" : health.error ? "off" : "on")
+
   const toggleInstance = async () => {
     const control = platform.foldbase?.instance
     if (!control) return
@@ -74,12 +79,21 @@ export function FoldbaseRoute() {
       setNonce((n) => n + 1)
     }
   }
-  const state = () => (health.loading ? "wait" : health.error ? "off" : "on")
-  const current = () => STAGES.find((item) => item.id === stage())!
+
+  const item = (target: Stage, label: string, picked?: string) => (
+    <button
+      class="fb-it"
+      classList={{ sub: !!picked }}
+      aria-current={stage() === target && model() === picked ? "page" : undefined}
+      onClick={() => (setModel(picked), setStage(target))}
+    >
+      {label}
+    </button>
+  )
 
   const field = (label: string, key: keyof FoldbaseConfig, placeholder: string, type = "text"): JSX.Element => (
     <label>
-      <span class="fb-lbl">{label}</span>
+      {label}
       <input
         class="fb-in"
         type={type}
@@ -92,79 +106,49 @@ export function FoldbaseRoute() {
 
   return (
     <div class="fb">
-      <header class="fb-top">
-        <button class="fb-btn" onClick={() => navigate("/")}>
-          ←
-        </button>
-        <span class="fb-logo">
-          <Logo /> foldbase
-        </span>
-        <span class="fb-spacer" />
-        <span class="fb-pill" data-state={state()} data-slot="foldbase-status">
-          <span class="fb-dot" />
-          {state() === "wait"
-            ? "connecting…"
-            : state() === "off"
-              ? "offline"
-              : `${config.tenant} · ${names().length} read model${names().length === 1 ? "" : "s"}`}
-        </span>
-        <Show when={platform.foldbase && instance()}>
-          {(status) => (
-            <button
-              class="fb-btn"
-              data-primary={status().running ? undefined : ""}
-              disabled={!status().available && !status().running}
-              title={status().error ?? (status().available ? "Run a foldbase owned by this app" : "foldbase binary not bundled")}
-              onClick={toggleInstance}
-            >
-              {status().running ? "Stop local foldbase" : "Start local foldbase"}
-            </button>
-          )}
-        </Show>
-        <details class="fb-conn">
-          <summary class="fb-btn">Connection</summary>
-          <div class="fb-conn-body">
-            {field("instance", "url", "http://localhost:3001")}
-            {field("tenant", "tenant", "demo")}
-            {field("service token", "token", "optional", "password")}
-            {field("view as (X-Auth-Uid)", "uid", "alice")}
-            {field("role (X-Auth-Role)", "role", "*")}
-            <button class="fb-btn" data-primary onClick={() => setNonce((n) => n + 1)}>
-              Connect
-            </button>
+      <aside class="fb-side">
+        <div class="fb-brand">
+          <span class="fb-logo">
+            <Mark />
+          </span>
+          <div>
+            Foldbase
+            <small>{config.tenant || "no tenant"}</small>
           </div>
-        </details>
-      </header>
-
-      <nav class="fb-pipe" aria-label="pipeline">
-        <For each={STAGES}>
-          {(item, index) => (
-            <>
-              <Show when={index() > 0}>
-                <span class="fb-arr">→</span>
-              </Show>
-              <button
-                class="fb-stage"
-                data-kind={item.kind}
-                aria-current={stage() === item.id ? "page" : undefined}
-                onClick={() => setStage(item.id)}
-              >
-                <span class="fb-lbl">{item.label}</span>
-                <span class="fb-box">
-                  {item.title}
-                  <small>{item.note}</small>
-                </span>
-              </button>
-            </>
-          )}
+        </div>
+        <button class="fb-new" onClick={() => (setModel(undefined), setStage("emit"))}>
+          + Emit event
+        </button>
+        <div class="fb-sideh">WORKSPACE</div>
+        {item("log", "Log")}
+        {item("fold", "Fold rules")}
+        {item("query", "Query")}
+        <div class="fb-sideh">READ MODELS</div>
+        <For each={names()} fallback={<div class="fb-it sub" style={{ color: "var(--mut)", cursor: "default" }}>none yet</div>}>
+          {(name) => item("models", name, name)}
         </For>
-      </nav>
+        <div class="fb-grow" />
+        <div class="fb-status" data-state={state()} data-slot="foldbase-status">
+          <span class="fb-dot" />
+          {state() === "wait" ? "connecting…" : state() === "off" ? "offline" : "connected"}
+        </div>
+        {item("connect", "Connection")}
+        <button class="fb-it" onClick={() => navigate("/")}>
+          ← Back
+        </button>
+      </aside>
 
-      <main class="fb-main">
-        <p class="fb-kicker">{current().label}</p>
-        <Show when={state() === "off"}>
-          <div class="fb-out" data-tone="bad" role="alert" style={{ "margin-bottom": "16px" }}>
-            {`No foldbase answering at ${config.url}\n${message(health.error)}\n\nStart one:  DB_URL=:memory: FOLDBASE_AUTH=none ./foldbase   — then Connect.`}
+      <section class="fb-main">
+        <div class="fb-crumb">
+          <span>Foldbase</span>
+          <span>›</span>
+          <span>{config.tenant}</span>
+          <span>›</span>
+          <span>{TITLES[stage()]}</span>
+        </div>
+        <Show when={state() === "off" && stage() !== "connect"}>
+          <div class="fb-out" data-tone="bad" role="alert" style={{ "margin-top": "12px" }}>
+            {`No foldbase answering at ${config.url}\n${message(health.error)}\nStart one, or open Connection.`}
           </div>
         </Show>
         <Show when={stage() === "emit"}>
@@ -177,12 +161,48 @@ export function FoldbaseRoute() {
           <DefinitionsView config={plain} onChange={() => setNonce((n) => n + 1)} />
         </Show>
         <Show when={stage() === "models"}>
-          <ModelsView config={plain} names={names()} />
+          <ModelsView config={plain} names={names()} selected={model()} onSelect={setModel} />
         </Show>
         <Show when={stage() === "query"}>
           <QueryView config={plain} names={names()} />
         </Show>
-      </main>
+        <Show when={stage() === "connect"}>
+          <section>
+            <Heading title="Connection">Which foldbase this screen talks to, as which tenant, and who the policies see you as.</Heading>
+            <div class="fb-form">
+              {field("Instance", "url", "http://localhost:3001")}
+              {field("Tenant", "tenant", "demo")}
+              {field("Service token (optional)", "token", "", "password")}
+              {field("View as (X-Auth-Uid)", "uid", "alice")}
+              {field("Role (X-Auth-Role)", "role", "*")}
+              <div class="fb-bar">
+                <button class="fb-btn" data-primary onClick={() => setNonce((n) => n + 1)}>
+                  Connect
+                </button>
+                <Show when={platform.foldbase && instance()}>
+                  {(status) => (
+                    <button
+                      class="fb-btn"
+                      disabled={!status().available && !status().running}
+                      onClick={toggleInstance}
+                    >
+                      {status().running ? "Stop local foldbase" : "Start local foldbase"}
+                    </button>
+                  )}
+                </Show>
+              </div>
+              <Show when={instance()?.error}>
+                <div class="fb-out" data-tone="warn">
+                  {instance()?.error}
+                </div>
+              </Show>
+              <Show when={platform.foldbase && instance() && !instance()?.available}>
+                <div class="fb-out">The foldbase binary is not bundled in this build. Run `bun run foldbase:build` in packages/desktop.</div>
+              </Show>
+            </div>
+          </section>
+        </Show>
+      </section>
     </div>
   )
 }
@@ -192,7 +212,7 @@ type View = { config: () => FoldbaseConfig }
 function Heading(props: { title: string; children: string }) {
   return (
     <>
-      <h2 class="fb-h">{props.title}</h2>
+      <h1 class="fb-h">{props.title}</h1>
       <p class="fb-sub">{props.children}</p>
     </>
   )
@@ -312,16 +332,15 @@ function Rows(props: { rows: Record<string, unknown>[] }) {
   )
 }
 
-function ModelsView(props: View & { names: string[] }) {
-  const [selected, setSelected] = createSignal<string>()
-  const name = () => selected() ?? props.names[0]
+function ModelsView(props: View & { names: string[]; selected?: string; onSelect: (name: string) => void }) {
+  const name = () => props.selected ?? props.names[0]
   const [rows, { refetch }] = createResource(name, (n) => foldbase.query(props.config(), n, { limit: 200 }))
   const [note, setNote] = createSignal<string>()
   return (
     <section>
       <Heading title="Read models">Disposable tables folded from the log. Wipe and rebuild any time — the log is the only thing that matters.</Heading>
       <div class="fb-bar">
-        <select class="fb-in" value={name()} onChange={(e) => setSelected(e.currentTarget.value)}>
+        <select class="fb-in" value={name()} onChange={(e) => props.onSelect(e.currentTarget.value)}>
           <For each={props.names}>{(n) => <option value={n}>read_{n}</option>}</For>
         </select>
         <button class="fb-btn" onClick={() => void refetch()}>
