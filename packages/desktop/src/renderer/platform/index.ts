@@ -48,6 +48,7 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
       return api.checkAppExists(appName)
     },
     extensions: createExtensionBridge(),
+    hostFetchText: (url) => api.hostFetchText(url),
   }
 }
 

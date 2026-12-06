@@ -10,10 +10,10 @@ export const CHANNEL: Channel = raw === "local" || raw === "dev" || raw === "bet
 export const VERSION = app.isPackaged ? app.getVersion() : (process.env.OPENCODE_VERSION ?? app.getVersion())
 
 const appNames: Record<Channel, string> = {
-  local: "foldcode",
-  dev: "foldcode",
-  beta: "foldcode",
-  prod: "foldcode",
+  local: "Foldbase",
+  dev: "Foldbase",
+  beta: "Foldbase",
+  prod: "Foldbase",
 }
 
 const appIDs: Record<Channel, string> = {
@@ -24,7 +24,7 @@ const appIDs: Record<Channel, string> = {
 }
 
 // Local renderer/server mode keeps the dev application identity.
-export const APP_NAME = app.isPackaged ? appNames[CHANNEL] : "foldcode"
+export const APP_NAME = app.isPackaged ? appNames[CHANNEL] : "Foldbase"
 
 export const APP_ID = app.isPackaged ? appIDs[CHANNEL] : "ai.opencode.desktop.dev"
 
