@@ -21,6 +21,11 @@ const toArrayBuffer = (value: Uint8Array) =>
 const seeded = window.electron.storageSnapshot.then((snapshot) => new Map(Object.entries(snapshot)))
 
 export const api: ElectronAPI = {
+  hostBrowserOpen: (input) => invoke("HostBrowserOpen", { input }),
+  hostBrowserBounds: (bounds) => invoke("HostBrowserBounds", bounds),
+  hostBrowserNavigate: (action) => invoke("HostBrowserNavigate", { action }),
+  hostBrowserState: () => invoke("HostBrowserState"),
+  hostBrowserClose: () => invoke("HostBrowserClose"),
   hostFetchText: (url) => invoke("HostFetchText", { url }),
   hostTranscribeAvailable: () =>
     invoke("HostTranscribeAvailable").then((r) => ({ available: r.available, missing: [...r.missing] })),

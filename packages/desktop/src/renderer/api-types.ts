@@ -12,7 +12,22 @@ import type {
   TitlebarTheme,
 } from "../shared/ipc-contract"
 
+export type HostBrowserState = {
+  open: boolean
+  url: string
+  title: string
+  loading: boolean
+  canBack: boolean
+  canForward: boolean
+  error?: string
+}
+
 export type ElectronAPI = {
+  hostBrowserOpen(input: string): Promise<void>
+  hostBrowserBounds(bounds: { x: number; y: number; width: number; height: number; visible: boolean }): Promise<void>
+  hostBrowserNavigate(action: "back" | "forward" | "reload" | "stop"): Promise<void>
+  hostBrowserState(): Promise<HostBrowserState>
+  hostBrowserClose(): Promise<void>
   hostFetchText(url: string): Promise<{ status: number; contentType: string; body: string }>
   hostTranscribeAvailable(): Promise<{ available: boolean; missing: string[] }>
   hostTranscribeStart(bytes: Uint8Array<ArrayBuffer>, lang: string): Promise<{ job?: string; reason?: string }>

@@ -52,6 +52,16 @@ export function FoldbaseApp() {
       item.innerHTML = `${win.PHOSPHOR?.code ?? ""}<span class="lb">Code</span>`
       item.addEventListener("click", () => navigate("/code"))
       foot.prepend(item)
+
+      // Only the desktop app can draw web pages, so only it offers the Browser.
+      if (platform.hostBrowser && !doc.getElementById("host-browser")) {
+        const web = doc.createElement("div")
+        web.id = "host-browser"
+        web.className = "it ni"
+        web.innerHTML = `${win.PHOSPHOR?.globe ?? ""}<span class="lb">Browser</span>`
+        web.addEventListener("click", () => navigate("/browser"))
+        foot.prepend(web)
+      }
     }
 
     // Foldbase's own stylesheet draws a guide line beside nested sidebar items; here they are indented without it.

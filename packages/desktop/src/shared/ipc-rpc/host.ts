@@ -32,7 +32,33 @@ export const HostTranscribeStatus = Rpc.make("HostTranscribeStatus", {
 
 export const HostTranscribeCancel = Rpc.make("HostTranscribeCancel", { payload: { job: Schema.String } })
 
+// The Browser tool: one page view per window, laid over the hole the tool's page leaves. State is polled; it is cheap.
+export const HostBrowserOpen = Rpc.make("HostBrowserOpen", { payload: { input: Schema.String } })
+export const HostBrowserBounds = Rpc.make("HostBrowserBounds", {
+  payload: { x: Schema.Number, y: Schema.Number, width: Schema.Number, height: Schema.Number, visible: Schema.Boolean },
+})
+export const HostBrowserNavigate = Rpc.make("HostBrowserNavigate", {
+  payload: { action: Schema.Literals(["back", "forward", "reload", "stop"]) },
+})
+export const HostBrowserState = Rpc.make("HostBrowserState", {
+  success: Schema.Struct({
+    open: Schema.Boolean,
+    url: Schema.String,
+    title: Schema.String,
+    loading: Schema.Boolean,
+    canBack: Schema.Boolean,
+    canForward: Schema.Boolean,
+    error: Schema.optionalKey(Schema.String),
+  }),
+})
+export const HostBrowserClose = Rpc.make("HostBrowserClose")
+
 export const HostRpcs = RpcGroup.make(
+  HostBrowserOpen,
+  HostBrowserBounds,
+  HostBrowserNavigate,
+  HostBrowserState,
+  HostBrowserClose,
   HostFetchText,
   HostTranscribeAvailable,
   HostTranscribeStart,
