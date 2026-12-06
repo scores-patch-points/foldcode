@@ -40,6 +40,14 @@ export function FoldbaseApp() {
       foot.prepend(item)
     }
 
+    // Foldbase's own stylesheet draws a guide line beside nested sidebar items; here they are indented without it.
+    if (!doc.getElementById("host-style")) {
+      const style = doc.createElement("style")
+      style.id = "host-style"
+      style.textContent = "#side .dbkids, #side .nkids { border-left: 0 !important; }"
+      doc.head.append(style)
+    }
+
     observer?.disconnect()
     observer = new MutationObserver(add)
     observer.observe(doc.body, { childList: true, subtree: true })
