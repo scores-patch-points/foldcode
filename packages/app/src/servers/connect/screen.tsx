@@ -1,3 +1,4 @@
+import { CodeBreadcrumb } from "@/foldbase/code-crumb"
 import { lazy, Show, Suspense } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useMutation } from "@tanstack/solid-query"
@@ -113,6 +114,10 @@ export function ConnectServerScreen(props: { url?: string } = {}) {
 
   return (
     <main data-component="connect-server" aria-labelledby="server-connect-title">
+      {/* Code is reached from Foldbase, so this dead end needs the way back too. */}
+      <div style={{ position: "absolute", top: "0", left: "0", right: "0" }}>
+        <CodeBreadcrumb />
+      </div>
       <div class="server-connect-content">
         <div class="server-connect-brand" role="img" aria-label="foldcode">
           <Wordmark />
