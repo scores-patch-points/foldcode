@@ -86,6 +86,24 @@ type PlatformBase = {
    */
   hostFetchText?(url: string): Promise<{ status: number; contentType: string; body: string }>
 
+  /**
+   * Speech to text done by the desktop app for the embedded Foldbase app (desktop only). start returns a job at once; status is cheap
+   * to poll and hands the result over once, when state is "done"; cancel stops it.
+   */
+  hostTranscribe?: {
+    available(): Promise<{ available: boolean; missing: string[] }>
+    start(bytes: Uint8Array<ArrayBuffer>, lang: string): Promise<{ job?: string; reason?: string }>
+    status(job: string): Promise<{
+      state: "queued" | "running" | "done" | "failed" | "cancelled"
+      progress: number
+      reason?: string
+      whisper?: string
+      model?: string
+      wav?: Uint8Array
+    }>
+    cancel(job: string): Promise<void>
+  }
+
   /** Webview zoom level (desktop only) */
   webviewZoom?: Accessor<number>
 

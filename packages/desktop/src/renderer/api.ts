@@ -22,6 +22,11 @@ const seeded = window.electron.storageSnapshot.then((snapshot) => new Map(Object
 
 export const api: ElectronAPI = {
   hostFetchText: (url) => invoke("HostFetchText", { url }),
+  hostTranscribeAvailable: () =>
+    invoke("HostTranscribeAvailable").then((r) => ({ available: r.available, missing: [...r.missing] })),
+  hostTranscribeStart: (bytes, lang) => invoke("HostTranscribeStart", { bytes, lang }),
+  hostTranscribeStatus: (job) => invoke("HostTranscribeStatus", { job }),
+  hostTranscribeCancel: (job) => invoke("HostTranscribeCancel", { job }),
   awaitInitialization: () => invoke("AppAwaitInitialization"),
   reconnectService: () => invoke("AppReconnectService"),
   consumeInitialDeepLinks: () => invoke("AppConsumeInitialDeepLinks").then(mutable),

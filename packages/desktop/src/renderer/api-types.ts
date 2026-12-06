@@ -14,6 +14,17 @@ import type {
 
 export type ElectronAPI = {
   hostFetchText(url: string): Promise<{ status: number; contentType: string; body: string }>
+  hostTranscribeAvailable(): Promise<{ available: boolean; missing: string[] }>
+  hostTranscribeStart(bytes: Uint8Array<ArrayBuffer>, lang: string): Promise<{ job?: string; reason?: string }>
+  hostTranscribeStatus(job: string): Promise<{
+    state: "queued" | "running" | "done" | "failed" | "cancelled"
+    progress: number
+    reason?: string
+    whisper?: string
+    model?: string
+    wav?: Uint8Array
+  }>
+  hostTranscribeCancel(job: string): Promise<void>
   awaitInitialization(): Promise<ServerReadyData>
   reconnectService(): Promise<ServerReadyData>
   consumeInitialDeepLinks(): Promise<string[]>

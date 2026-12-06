@@ -1,6 +1,7 @@
 import { sentryVitePlugin } from "@sentry/vite-plugin"
 import { fileURLToPath } from "node:url"
 import { defineConfig, type Plugin } from "vite"
+import { createTranscriber, findTools } from "../desktop/src/main/host/transcribe"
 import desktopPlugin, { channel } from "./vite.js"
 import { icons } from "./vite.icons"
 import { serviceWorker } from "./vite.pwa"
@@ -44,9 +45,41 @@ const hostFetchRelay: Plugin = {
   },
 }
 
+// Dev only: the same background transcriber the desktop app runs, so the browser preview can transcribe as the desktop app does.
+const hostTranscribeRelay: Plugin = {
+  name: "host-transcribe-relay",
+  configureServer(server) {
+    const transcriber = createTranscriber({ find: () => findTools({ env: process.env }) })
+
+    server.middlewares.use("/__host-transcribe", async (req, res) => {
+      const url = new URL(req.url ?? "/", "http://localhost")
+      const job = url.searchParams.get("job") ?? ""
+      const send = (body: unknown) => {
+        res.setHeader("content-type", "application/json")
+        res.end(JSON.stringify(body))
+      }
+
+      if (url.pathname === "/available") return send(transcriber.available())
+      if (url.pathname === "/start" && req.method === "POST") {
+        const chunks: Buffer[] = []
+        for await (const chunk of req) chunks.push(chunk as Buffer)
+        return send(transcriber.start(new Uint8Array(Buffer.concat(chunks)), url.searchParams.get("lang") ?? "en"))
+      }
+      if (url.pathname === "/status") {
+        const status = transcriber.status(job)
+        return send({ ...status, wav: status.wav ? Buffer.from(status.wav).toString("base64") : undefined })
+      }
+      if (url.pathname === "/cancel" && req.method === "POST") return send(transcriber.cancel(job) ?? {})
+      res.statusCode = 404
+      res.end()
+    })
+  },
+}
+
 export default defineConfig({
   plugins: [
     hostFetchRelay,
+    hostTranscribeRelay,
     desktopPlugin,
     icons(channel),
     serviceWorker(fileURLToPath(new URL("./dist", import.meta.url))),
