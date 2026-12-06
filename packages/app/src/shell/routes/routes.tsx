@@ -1,6 +1,7 @@
 import { Route, useParams } from "@solidjs/router"
 import { createMemo, lazy, Show, Suspense, type ParentProps } from "solid-js"
 import { Home } from "@/home/route"
+import { FoldbaseApp } from "@/foldbase/app-frame"
 import { FoldbaseRoute } from "@/foldbase/route"
 import { ServerProvider } from "@/runtime/server/current"
 import { useGlobal } from "@/runtime/server/runtime"
@@ -45,7 +46,7 @@ export function AppRoutes() {
   return (
     <>
       {/* Foldbase is the app: its workspace is the whole window, with none of foldcode's chrome around it. */}
-      <Route path="/" component={FoldbaseRoute} />
+      <Route path="/" component={FoldbaseApp} />
       <Route path="/foldbase" component={FoldbaseRoute} />
       <Route component={AppLayout}>
         <Route path="/code" component={Home} />

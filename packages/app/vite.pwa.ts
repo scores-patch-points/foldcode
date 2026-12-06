@@ -29,7 +29,7 @@ export function serviceWorker(directory: string) {
       inlineWorkboxRuntime: true,
       navigateFallback: "/index.html",
       // Pairing links must reach the server so it can set the session cookie.
-      navigateFallbackDenylist: [/^\/(?:api|auth)(?:\/|$)/, /^\/(?:_assets|assets)(?:\/|$)/],
+      navigateFallbackDenylist: [/^\/(?:api|auth)(?:\/|$)/, /^\/(?:_assets|assets)(?:\/|$)/, /^\/foldbase-app(?:\/|$)/],
       // Include lazy chunks and non-JS dependencies, not just the startup bundle.
       globPatterns: ["**/*"],
       globIgnores: ["**/*.map", "_headers", "_redirects"],
@@ -40,13 +40,13 @@ export function serviceWorker(directory: string) {
             entries
               .filter((entry) => !onDemandAsset(entry.url))
               .map(async (entry) => ({
-              ...entry,
-              // A revision labels a cache entry; integrity rejects mixed deployments
-              // and HTML fallback responses instead of installing a broken build.
-              integrity: `sha256-${createHash("sha256")
-                .update(await readFile(resolve(directory, entry.url)))
-                .digest("base64")}`,
-            })),
+                ...entry,
+                // A revision labels a cache entry; integrity rejects mixed deployments
+                // and HTML fallback responses instead of installing a broken build.
+                integrity: `sha256-${createHash("sha256")
+                  .update(await readFile(resolve(directory, entry.url)))
+                  .digest("base64")}`,
+              })),
           ),
           warnings: [],
         }),
