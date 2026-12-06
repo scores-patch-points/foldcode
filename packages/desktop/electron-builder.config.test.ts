@@ -1,5 +1,5 @@
-import { expect, test } from "bun:test"
-import { statSync } from "node:fs"
+import { describe, expect, test } from "bun:test"
+import { readFileSync, statSync } from "node:fs"
 import { cp, mkdtemp, rm } from "node:fs/promises"
 import { createRequire } from "node:module"
 import os from "node:os"
@@ -176,4 +176,19 @@ test("the trimmed Zip.js package can still export compressed logs", async () => 
   } finally {
     await rm(dir, { recursive: true, force: true })
   }
+})
+
+describe("updates and outbound traffic", () => {
+  test("no channel publishes to or fetches from a third party", () => {
+    const text = readFileSync(new URL("./electron-builder.config.ts", import.meta.url), "utf8")
+    expect(text).not.toContain("opencode.ai")
+    expect(text).toContain('provider: "github"')
+    expect(text).toContain('owner: "scores-patch-points"')
+  })
+
+  test("the updater sends no identifier and has no third-party download path", () => {
+    const text = readFileSync(new URL("../gui-extensions/src/updater/platform.ts", import.meta.url), "utf8")
+    expect(text).not.toContain("opencode.ai")
+    expect(text).not.toContain("User-Agent")
+  })
 })

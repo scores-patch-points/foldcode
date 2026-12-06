@@ -244,11 +244,7 @@ export function getConfig() {
         appId,
         productName: "Foldbase Beta",
         protocols: { name: "Foldbase Beta", schemes: ["opencode"] },
-        publish: {
-          provider: "generic",
-          url: "https://opencode.ai/update/api/beta/desktop/opencode/",
-          channel: "latest",
-        },
+        publish: { provider: "github", owner: "scores-patch-points", repo: "foldcode", releaseType: "prerelease" },
         deb: { fpm: [metainfoFpm(appId)] },
         rpm: { packageName: "opencode-beta", fpm: [metainfoFpm(appId)] },
       }
@@ -260,11 +256,7 @@ export function getConfig() {
         appId,
         productName: "Foldbase",
         protocols: { name: "Foldbase", schemes: ["opencode"] },
-        publish: {
-          provider: "generic",
-          url: "https://opencode.ai/update/api/latest/desktop/opencode/",
-          channel: "latest",
-        },
+        publish: { provider: "github", owner: "scores-patch-points", repo: "foldcode", releaseType: "release" },
         deb: { fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
         rpm: { packageName: "opencode", fpm: [metainfoFpm(appId), legacyDesktopEntryFpm] },
       }
