@@ -48,6 +48,14 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
       return api.checkAppExists(appName)
     },
     extensions: createExtensionBridge(),
+    foldbase: {
+      request: (request) => api.foldbaseRequest(request),
+      instance: {
+        status: () => api.foldbaseInstanceStatus(),
+        start: () => api.foldbaseInstanceStart(),
+        stop: () => api.foldbaseInstanceStop(),
+      },
+    },
   }
 }
 
