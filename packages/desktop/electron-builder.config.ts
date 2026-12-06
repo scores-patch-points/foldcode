@@ -113,7 +113,7 @@ const getBase = (appId: string): Configuration => {
       {
         from: "resources/",
         to: "",
-        filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version", "foldbase", "foldbase.exe"],
+        filter: ["opencode-cli", "opencode-cli.exe", "opencode-cli.version"],
       },
     ],
     afterPack: async (context) => {
