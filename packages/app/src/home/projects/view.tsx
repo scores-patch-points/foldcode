@@ -325,7 +325,7 @@ export function HomeUtilityNav(props: {
       <HomeProjectNavButton
         type="button"
         class="text-v2-text-text-faint [&>[data-slot=icon-svg]]:text-v2-icon-icon-muted"
-        onClick={() => navigate("/foldbase")}
+        onClick={() => navigate("/")}
       >
         <Icon name="folder" size="small" />
         <span class={HOME_PROJECT_NAV_LABEL}>Foldbase</span>

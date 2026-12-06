@@ -44,7 +44,8 @@ export function preloadRoute(url: string) {
 export function AppRoutes() {
   return (
     <Route component={AppLayout}>
-      <Route path="/" component={Home} />
+      <Route path="/" component={FoldbaseRoute} />
+      <Route path="/code" component={Home} />
       <Route path="/settings" component={SettingsScreen} />
       <Route path="/foldbase" component={FoldbaseRoute} />
       <Route

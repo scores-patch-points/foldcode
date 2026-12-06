@@ -43,6 +43,7 @@ export type LayoutRoute =
   | { type: "home" }
   | { type: "settings" }
   | { type: "foldbase" }
+  | { type: "code" }
   | { type: "connect" }
   | { type: "draft"; draftID: string }
   | { type: "session"; sessionId: string; server: ServerConnection.Key }
@@ -55,6 +56,8 @@ export const currentRoute = (pathname: string, search: string): LayoutRoute => {
   if (parts[0] === "settings") return { type: "settings" }
 
   if (parts[0] === "foldbase") return { type: "foldbase" }
+
+  if (parts[0] === "code") return { type: "code" }
 
   if (parts[0] === "connect") return { type: "connect" }
 

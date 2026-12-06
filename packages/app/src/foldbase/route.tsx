@@ -123,6 +123,10 @@ export function FoldbaseRoute() {
         {item("log", "Log")}
         {item("fold", "Fold rules")}
         {item("query", "Query")}
+        <div class="fb-sideh">TOOLS</div>
+        <button class="fb-it" onClick={() => navigate("/code")}>
+          Code
+        </button>
         <div class="fb-sideh">READ MODELS</div>
         <For each={names()} fallback={<div class="fb-it sub" style={{ color: "var(--mut)", cursor: "default" }}>none yet</div>}>
           {(name) => item("models", name, name)}
@@ -133,9 +137,6 @@ export function FoldbaseRoute() {
           {state() === "wait" ? "connecting…" : state() === "off" ? "offline" : "connected"}
         </div>
         {item("connect", "Connection")}
-        <button class="fb-it" onClick={() => navigate("/")}>
-          ← Back
-        </button>
       </aside>
 
       <section class="fb-main">
