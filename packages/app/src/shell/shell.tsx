@@ -11,6 +11,7 @@ import { useSettingsSurface } from "@/settings/surface"
 import { useSettings } from "@/settings/model"
 import { ExtensionServerCover } from "@/runtime/extension/server-shell"
 import { ExtensionSlot } from "@/runtime/extension/render"
+import { CodeBreadcrumb } from "@/foldbase/code-crumb"
 
 export default function Layout(props: ParentProps) {
   const platform = usePlatform()
@@ -81,6 +82,7 @@ export default function Layout(props: ParentProps) {
                 : "var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))",
             }}
           >
+            <CodeBreadcrumb />
             <ExtensionServerCover>
               <Suspense>{props.children}</Suspense>
             </ExtensionServerCover>
