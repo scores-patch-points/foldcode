@@ -21,6 +21,10 @@ const toArrayBuffer = (value: Uint8Array) =>
 const seeded = window.electron.storageSnapshot.then((snapshot) => new Map(Object.entries(snapshot)))
 
 export const api: ElectronAPI = {
+  foldbaseRequest: (request) => invoke("FoldbaseRequest", request),
+  foldbaseInstanceStatus: () => invoke("FoldbaseInstanceStatus"),
+  foldbaseInstanceStart: () => invoke("FoldbaseInstanceStart"),
+  foldbaseInstanceStop: () => invoke("FoldbaseInstanceStop"),
   awaitInitialization: () => invoke("AppAwaitInitialization"),
   reconnectService: () => invoke("AppReconnectService"),
   consumeInitialDeepLinks: () => invoke("AppConsumeInitialDeepLinks").then(mutable),
