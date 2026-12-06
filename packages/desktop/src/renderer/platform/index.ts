@@ -49,6 +49,12 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
     },
     extensions: createExtensionBridge(),
     hostFetchText: (url) => api.hostFetchText(url),
+    hostTranscribe: {
+      available: () => api.hostTranscribeAvailable(),
+      start: (bytes, lang) => api.hostTranscribeStart(bytes, lang),
+      status: (job) => api.hostTranscribeStatus(job),
+      cancel: (job) => api.hostTranscribeCancel(job),
+    },
   }
 }
 
