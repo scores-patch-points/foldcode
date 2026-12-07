@@ -139,3 +139,18 @@ test("it is The Fold's own program that is started", () => {
   expect(paths.server).toBe("/h/Downloads/workspace/chat-today/the-fold/bin/fold.mjs")
   expect(Object.keys(paths.pins)).toEqual(["Zenodotus", "janus", "penelope", "pharos", "khora"])
 })
+
+test("a launcher that answers before its chat is ready is waited for", async () => {
+  let asked = 0
+  const reader = createReader({
+    env: {},
+    home: "/h",
+    exists: () => true,
+    wait: async () => {},
+    start: (() => ({ kill() {}, on() {} })) as never,
+    fetch: (async () => new Response("{}", { status: ++asked < 4 ? 502 : 200 })) as unknown as typeof fetch,
+  })
+  await reader.handle("/api/state", json("/api/state"))
+  expect(await reader.settled()).toBe(true)
+  reader.stop()
+})
