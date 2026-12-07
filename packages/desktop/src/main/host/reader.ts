@@ -19,6 +19,7 @@ export type ReaderOptions = {
   exists?: (file: string) => boolean
   wait?: (ms: number) => Promise<unknown>
   port?: number
+  limit?: number
 }
 
 export function readerPaths(env: Record<string, string | undefined>, home: string) {
@@ -109,16 +110,20 @@ export function createReader(options: ReaderOptions = {}) {
         return new Response(null, { status: 404 })
       }
       try {
+        // a reader that does not answer must not leave the page waiting for ever: after this it is stopped (the next question
+        // starts a fresh one) and the page is told, so it can quote the files instead
         const reply = await door(route, {
           method: request.method,
           headers: { "content-type": "application/json" },
           body,
+          signal: AbortSignal.timeout(options.limit ?? 20_000),
         })
         return new Response(await reply.text(), {
           status: reply.status,
           headers: { "content-type": "application/json", "cache-control": "no-store" },
         })
-      } catch {
+      } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") stop()
         return new Response(null, { status: 502 })
       }
     },

@@ -66,3 +66,23 @@ test("other paths, other content and oversized bodies are refused", async () => 
   expect((await reader.handle("/api/chat", json("/api/chat", "x", "text/plain"))).status).toBe(415)
   expect((await reader.handle("/api/chat", json("/api/chat", "x".repeat(40_001)))).status).toBe(413)
 })
+
+test("a reader that stops answering is given up on and stopped, so the page can go on", async () => {
+  let killed = 0
+  const reader = createReader({
+    env: {},
+    home: "/h",
+    exists: () => true,
+    wait: async () => {},
+    limit: 30,
+    start: (() => ({ kill: () => killed++, on() {} })) as never,
+    fetch: (async (url: string, init?: RequestInit) => {
+      if (new URL(url).pathname !== "/api/chat") return new Response("{}")
+      return new Promise((_resolve, reject) =>
+        init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)),
+      )
+    }) as typeof fetch,
+  })
+  expect((await reader.handle("/api/chat", json("/api/chat", "{}"))).status).toBe(502)
+  expect(killed).toBe(1)
+})
