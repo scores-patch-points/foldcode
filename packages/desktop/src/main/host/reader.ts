@@ -114,15 +114,17 @@ export function createReader(options: ReaderOptions = {}) {
     // the reader reads its language data before it answers: about a minute on a cold start, so it is given three
     for (let attempt = 0; attempt < 360; attempt++) {
       try {
-        await door("/api/state")
-        // Nothing is passed on until the reader has been told that nothing it hears goes out.
-        const privacy = await door("/api/privacy", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ mode: "local" }),
-        })
-        if (privacy.ok) return true
-        break
+        // The launcher answers before its chat has loaded, so a refusal now is not a refusal for good: keep asking.
+        if ((await door("/api/state")).ok) {
+          // Nothing is passed on until the chat has been told that nothing it hears goes out.
+          const privacy = await door("/api/privacy", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ mode: "local" }),
+          })
+          if (privacy.ok) return true
+        }
+        await wait(500)
       } catch {
         await wait(500)
       }
