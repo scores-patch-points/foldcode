@@ -154,3 +154,9 @@ test("a launcher that answers before its chat is ready is waited for", async () 
   expect(await reader.settled()).toBe(true)
   reader.stop()
 })
+
+test("the desktop app keeps no permanent record unless it is asked to", async () => {
+  const source = await Bun.file(new URL("../windows/protocol.ts", import.meta.url)).text()
+  expect(source).toContain('record: process.env.FOLDBASE_READER_RECORD === "1"')
+  expect(source).not.toContain("record: true")
+})
