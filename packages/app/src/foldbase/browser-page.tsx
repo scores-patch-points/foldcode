@@ -108,7 +108,15 @@ export function BrowserPage() {
             aria-label="Address"
             placeholder="Search or enter an address"
             value={text()}
-            onFocus={() => (editing = true)}
+            onFocus={(event) => {
+              editing = true
+              event.currentTarget.select()
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return
+              setText(state().url)
+              event.currentTarget.blur()
+            }}
             onBlur={() => (editing = false)}
             onInput={(event) => setText(event.currentTarget.value)}
             spellcheck={false}
