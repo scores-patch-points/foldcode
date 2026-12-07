@@ -50,11 +50,13 @@ export function createReader(options: ReaderOptions = {}) {
   let child: ReturnType<typeof spawn> | undefined
   let log: string | undefined
   let ready: Promise<boolean> | undefined
+  let up = false
 
   const stop = () => {
     child?.kill()
     child = undefined
     ready = undefined
+    up = false
     if (log) rmSync(log, { recursive: true, force: true })
     log = undefined
   }
@@ -78,7 +80,10 @@ export function createReader(options: ReaderOptions = {}) {
         FOLD_PHRASES: "1",
       },
     })
-    child.on?.("exit", () => (ready = undefined))
+    child.on?.("exit", () => {
+      ready = undefined
+      up = false
+    })
     // the reader reads its language data before it answers: about a minute on a cold start, so it is given three
     for (let attempt = 0; attempt < 360; attempt++) {
       try {
@@ -101,6 +106,8 @@ export function createReader(options: ReaderOptions = {}) {
 
   return {
     stop,
+    /** resolves when a start that is under way has finished */
+    settled: () => ready ?? Promise.resolve(up),
     async handle(route: string, request: Request): Promise<Response> {
       if (!PASS.has(route)) return new Response(null, { status: 403 })
       const post = request.method === "POST"
@@ -108,10 +115,18 @@ export function createReader(options: ReaderOptions = {}) {
         return new Response(null, { status: 415 })
       const body = post ? await request.text() : undefined
       if (body && body.length > MAX_BODY) return new Response(null, { status: 413 })
-      ready ??= begin()
-      if (!(await ready)) {
-        ready = undefined
-        return new Response(null, { status: 404 })
+      // The page never waits for the reader to start (about a minute): it is started in the background and the page is told,
+      // at once, that it is not here yet, so it answers by quoting and finds the reader the next time it looks.
+      if (up !== true) {
+        if (!ready) {
+          if (![paths.server, paths.priors, paths.pharos].every(exists)) return new Response(null, { status: 404 })
+          ready = begin().then((ok) => {
+            up = ok
+            if (!ok) ready = undefined
+            return ok
+          })
+        }
+        return new Response(null, { status: 503 })
       }
       try {
         // a reader that does not answer must not leave the page waiting for ever: after this it is stopped (the next question

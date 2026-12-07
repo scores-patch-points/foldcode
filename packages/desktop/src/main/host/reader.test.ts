@@ -38,6 +38,8 @@ test("only the reader's own paths are the reader's", () => {
 
 test("it starts once, is told to keep everything local first, then passes the page's words", async () => {
   const { reader, calls, spawned } = fake()
+  expect((await reader.handle("/api/state", json("/api/state"))).status).toBe(503) // at once, while it starts
+  await reader.settled()
   await reader.handle("/api/new", json("/api/new", "{}"))
   const reply = await reader.handle("/api/chat", json("/api/chat", '{"message":"hi"}'))
   expect(await reply.json()).toEqual({ route: "/api/chat" })
@@ -49,8 +51,8 @@ test("it starts once, is told to keep everything local first, then passes the pa
 
 test("if it will not promise to stay local, nothing is passed to it", async () => {
   const { reader, calls } = fake({ privacy: 500 })
-  const reply = await reader.handle("/api/chat", json("/api/chat", '{"message":"secret"}'))
-  expect(reply.status).toBe(404)
+  await reader.handle("/api/chat", json("/api/chat", '{"message":"secret"}'))
+  expect(await reader.settled()).toBe(false)
   expect(calls).not.toContain("POST /api/chat")
 })
 
@@ -83,6 +85,8 @@ test("a reader that stops answering is given up on and stopped, so the page can 
       )
     }) as typeof fetch,
   })
+  await reader.handle("/api/state", json("/api/state"))
+  await reader.settled()
   expect((await reader.handle("/api/chat", json("/api/chat", "{}"))).status).toBe(502)
   expect(killed).toBe(1)
 })
@@ -103,8 +107,28 @@ test("the app at work records to the person's log; a test run keeps one that is 
       fetch: (async () => new Response("{}")) as unknown as typeof fetch,
     })
     await reader.handle("/api/state", json("/api/state"))
+    await reader.settled()
     expect(env.CHAT_PHAROS_DIR === undefined).toBe(record)
     expect(env.PHAROS === undefined).toBe(record)
     reader.stop()
   }
+})
+
+test("the page is never kept waiting while the reader starts", async () => {
+  let release = () => {}
+  const reader = createReader({
+    env: {},
+    home: "/h",
+    exists: () => true,
+    wait: () => new Promise<void>((resolve) => (release = resolve)),
+    start: (() => ({ kill() {}, on() {} })) as never,
+    fetch: (async () => {
+      throw new Error("not listening yet")
+    }) as unknown as typeof fetch,
+  })
+  const started = Date.now()
+  expect((await reader.handle("/api/state", json("/api/state"))).status).toBe(503)
+  expect(Date.now() - started).toBeLessThan(100)
+  release()
+  reader.stop()
 })
