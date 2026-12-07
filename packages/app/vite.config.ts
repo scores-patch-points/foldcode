@@ -2,6 +2,7 @@ import { sentryVitePlugin } from "@sentry/vite-plugin"
 import { fileURLToPath } from "node:url"
 import { defineConfig, type Plugin } from "vite"
 import { createTranscriber, findTools } from "../desktop/src/main/host/transcribe"
+import { createReader, readerRoute } from "../desktop/src/main/host/reader"
 import desktopPlugin, { channel } from "./vite.js"
 import { icons } from "./vite.icons"
 import { serviceWorker } from "./vite.pwa"
@@ -24,6 +25,34 @@ const sentry =
     : false
 
 // Dev only: lets the embedded Foldbase app read another site's calendar feed, as the desktop app does for it.
+// Ask's reader for `vite dev`: the same host module the desktop app uses.
+const hostReaderRelay: Plugin = {
+  name: "foldbase-reader",
+  configureServer(server) {
+    const reader = createReader({ execPath: "node" })
+    server.httpServer?.once("close", () => reader.stop())
+    server.middlewares.use(async (req, res, next) => {
+      const url = new URL(req.url ?? "/", `http://${req.headers.host}`)
+      const route = readerRoute(url.pathname)
+      if (!route) return next()
+      // only this page may speak to it: another site open in the same browser is refused
+      if (req.headers.origin && req.headers.origin !== url.origin) return res.writeHead(403).end()
+      const chunks: Buffer[] = []
+      for await (const chunk of req) chunks.push(chunk)
+      const reply = await reader.handle(
+        route,
+        new Request(url, {
+          method: req.method,
+          headers: { "content-type": String(req.headers["content-type"] ?? "") },
+          body: req.method === "POST" ? Buffer.concat(chunks) : undefined,
+        }),
+      )
+      res.writeHead(reply.status, Object.fromEntries(reply.headers))
+      res.end(await reply.text())
+    })
+  },
+}
+
 const hostFetchRelay: Plugin = {
   name: "host-fetch-relay",
   configureServer(server) {
@@ -78,6 +107,7 @@ const hostTranscribeRelay: Plugin = {
 
 export default defineConfig({
   plugins: [
+    hostReaderRelay,
     hostFetchRelay,
     hostTranscribeRelay,
     desktopPlugin,

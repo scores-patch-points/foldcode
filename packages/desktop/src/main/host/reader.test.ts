@@ -1,0 +1,68 @@
+import { expect, test } from "bun:test"
+import { createReader, readerPaths, readerRoute } from "./reader"
+
+const json = (route: string, body?: string, type = "application/json") =>
+  new Request("oc://renderer/foldbase-app/reader" + route, {
+    method: body === undefined ? "GET" : "POST",
+    headers: body === undefined ? {} : { "content-type": type },
+    body,
+  })
+
+function fake(options: { missing?: boolean; privacy?: number } = {}) {
+  const calls: string[] = []
+  const spawned: { env: Record<string, string | undefined> }[] = []
+  const reader = createReader({
+    env: {},
+    home: "/h",
+    exists: () => !options.missing,
+    wait: async () => {},
+    start: ((_cmd: string, _args: string[], opts: { env: Record<string, string> }) => {
+      spawned.push(opts)
+      return { kill() {}, on() {} }
+    }) as never,
+    fetch: (async (url: string, init?: RequestInit) => {
+      const route = new URL(url).pathname
+      calls.push(`${init?.method ?? "GET"} ${route}`)
+      if (route === "/api/privacy") return new Response("{}", { status: options.privacy ?? 200 })
+      return new Response(JSON.stringify({ route }), { status: 200 })
+    }) as typeof fetch,
+  })
+  return { reader, calls, spawned }
+}
+
+test("only the reader's own paths are the reader's", () => {
+  expect(readerRoute("/foldbase-app/reader/api/chat")).toBe("/api/chat")
+  expect(readerRoute("/foldbase-app/index.html")).toBeUndefined()
+  expect(readerPaths({}, "/h").priors).toBe("/h/nexus/priors-data/janus")
+})
+
+test("it starts once, is told to keep everything local first, then passes the page's words", async () => {
+  const { reader, calls, spawned } = fake()
+  await reader.handle("/api/new", json("/api/new", "{}"))
+  const reply = await reader.handle("/api/chat", json("/api/chat", '{"message":"hi"}'))
+  expect(await reply.json()).toEqual({ route: "/api/chat" })
+  expect(spawned.length).toBe(1)
+  expect(calls.indexOf("POST /api/privacy")).toBeLessThan(calls.indexOf("POST /api/new"))
+  expect(spawned[0]!.env.HL_DOOR).toBe("http://127.0.0.1:1")
+  reader.stop()
+})
+
+test("if it will not promise to stay local, nothing is passed to it", async () => {
+  const { reader, calls } = fake({ privacy: 500 })
+  const reply = await reader.handle("/api/chat", json("/api/chat", '{"message":"secret"}'))
+  expect(reply.status).toBe(404)
+  expect(calls).not.toContain("POST /api/chat")
+})
+
+test("without the reader on this computer the page is told there is none", async () => {
+  const { reader, spawned } = fake({ missing: true })
+  expect((await reader.handle("/api/state", json("/api/state"))).status).toBe(404)
+  expect(spawned.length).toBe(0)
+})
+
+test("other paths, other content and oversized bodies are refused", async () => {
+  const { reader } = fake()
+  expect((await reader.handle("/api/privacy", json("/api/privacy", "{}"))).status).toBe(403)
+  expect((await reader.handle("/api/chat", json("/api/chat", "x", "text/plain"))).status).toBe(415)
+  expect((await reader.handle("/api/chat", json("/api/chat", "x".repeat(40_001)))).status).toBe(413)
+})
