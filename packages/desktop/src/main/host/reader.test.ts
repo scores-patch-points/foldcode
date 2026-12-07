@@ -45,7 +45,8 @@ test("it starts once, is told to keep everything local first, then passes the pa
   expect(await reply.json()).toEqual({ route: "/api/chat" })
   expect(spawned.length).toBe(1)
   expect(calls.indexOf("POST /api/privacy")).toBeLessThan(calls.indexOf("POST /api/new"))
-  expect(spawned[0]!.env.HL_DOOR).toBe("http://127.0.0.1:1")
+  expect(spawned[0]!.env.FOLD_PINS_FROM).toContain("ask-reader-")
+  expect(spawned[0]!.env.FOLD_PORT).toBeDefined()
   reader.stop()
 })
 
@@ -131,4 +132,10 @@ test("the page is never kept waiting while the reader starts", async () => {
   expect(Date.now() - started).toBeLessThan(100)
   release()
   reader.stop()
+})
+
+test("it is The Fold's own program that is started", () => {
+  const paths = readerPaths({}, "/h", () => false)
+  expect(paths.server).toBe("/h/Downloads/workspace/chat-today/the-fold/bin/fold.mjs")
+  expect(Object.keys(paths.pins)).toEqual(["Zenodotus", "janus", "penelope", "pharos", "khora"])
 })
