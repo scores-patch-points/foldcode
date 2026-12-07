@@ -86,3 +86,25 @@ test("a reader that stops answering is given up on and stopped, so the page can 
   expect((await reader.handle("/api/chat", json("/api/chat", "{}"))).status).toBe(502)
   expect(killed).toBe(1)
 })
+
+test("the app at work records to the person's log; a test run keeps one that is thrown away", async () => {
+  for (const record of [true, false]) {
+    let env: Record<string, string | undefined> = {}
+    const reader = createReader({
+      env: {},
+      home: "/h",
+      record,
+      exists: () => true,
+      wait: async () => {},
+      start: ((_c: string, _a: string[], opts: { env: Record<string, string> }) => {
+        env = opts.env
+        return { kill() {}, on() {} }
+      }) as never,
+      fetch: (async () => new Response("{}")) as unknown as typeof fetch,
+    })
+    await reader.handle("/api/state", json("/api/state"))
+    expect(env.CHAT_PHAROS_DIR === undefined).toBe(record)
+    expect(env.PHAROS === undefined).toBe(record)
+    reader.stop()
+  }
+})

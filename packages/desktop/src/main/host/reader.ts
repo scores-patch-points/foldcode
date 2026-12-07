@@ -5,7 +5,7 @@ import path from "node:path"
 
 // The real reader for the embedded Foldbase's Ask: the core chat server (Zenodotus native/chat), run on this computer and reached
 // by the page at ./reader/. It is started the first time the page looks for it, told to keep everything local before anything else is
-// passed to it, and its log lives in a folder made for the run and removed afterwards. The same rules as the app's own reader.mjs.
+// passed to it. When the app is at work it records to the person's pharos log; a development run keeps a log that is removed.
 
 const PASS = new Set(["/api/state", "/api/chat", "/api/new"])
 const MAX_BODY = 40_000
@@ -20,6 +20,8 @@ export type ReaderOptions = {
   wait?: (ms: number) => Promise<unknown>
   port?: number
   limit?: number
+  /** the app doing its work: the reader records to the person's own pharos log. Off only for development and tests. */
+  record?: boolean
 }
 
 export function readerPaths(env: Record<string, string | undefined>, home: string) {
@@ -59,15 +61,17 @@ export function createReader(options: ReaderOptions = {}) {
 
   const begin = async () => {
     if (![paths.server, paths.priors, paths.pharos].every(exists)) return false
-    log = mkdtempSync(path.join(tmpdir(), "ask-reader-"))
+    // The app at work keeps its record: the reader's own default log under ~/.pharos, which is never removed here.
+    // A development or test run keeps a log of its own that goes when it ends.
+    log = options.record ? undefined : mkdtempSync(path.join(tmpdir(), "ask-reader-"))
+    const scratch = log ? { CHAT_PHAROS_DIR: log, PHAROS: path.join(log, "gate") } : {}
     child = (options.start ?? spawn)(options.execPath ?? process.execPath, [paths.server], {
       stdio: "ignore",
       env: {
         ...env,
         ELECTRON_RUN_AS_NODE: "1",
         PORT: String(port),
-        CHAT_PHAROS_DIR: log,
-        PHAROS: path.join(log, "gate"),
+        ...scratch,
         KHORA_PRIORS_DIR: paths.priors,
         PHAROS_HOME: paths.pharos,
         HL_DOOR: "http://127.0.0.1:1",
