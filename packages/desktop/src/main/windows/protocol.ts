@@ -10,7 +10,7 @@ export type ProtocolReport = (level: "warning" | "error", message: string, data:
 export type ExtensionAssets = (request: Request, url: URL) => Response | Promise<Response>
 
 // Ask's reader on this computer; started only when the Foldbase page looks for it.
-const reader = createReader()
+const reader = createReader({ record: true })
 process.once("exit", () => reader.stop())
 
 // The entry module registers the handler the moment the first window exists, before logging is up,

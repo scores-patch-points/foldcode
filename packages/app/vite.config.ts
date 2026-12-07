@@ -29,7 +29,7 @@ const sentry =
 const hostReaderRelay: Plugin = {
   name: "foldbase-reader",
   configureServer(server) {
-    const reader = createReader({ execPath: "node" })
+    const reader = createReader({ execPath: "node", record: process.env.FOLDBASE_READER_RECORD === "1" })
     server.httpServer?.once("close", () => reader.stop())
     server.middlewares.use(async (req, res, next) => {
       const url = new URL(req.url ?? "/", `http://${req.headers.host}`)
