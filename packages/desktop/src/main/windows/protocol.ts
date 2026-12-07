@@ -1,12 +1,17 @@
 import { net, protocol } from "electron"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
+import { createReader, readerRoute } from "../host/reader"
 import { documentPolicyHeader, jsCallStacksDocumentPolicy } from "./headers"
 import { extensionHost, rendererHost, rendererProtocol } from "./scheme"
 
 export type ProtocolReport = (level: "warning" | "error", message: string, data: Record<string, unknown>) => void
 
 export type ExtensionAssets = (request: Request, url: URL) => Response | Promise<Response>
+
+// Ask's reader on this computer; started only when the Foldbase page looks for it.
+const reader = createReader()
+process.once("exit", () => reader.stop())
 
 // The entry module registers the handler the moment the first window exists, before logging is up,
 // so problems go to the console until the logging layer installs a reporter.
@@ -84,6 +89,10 @@ async function serve(request: Request, rendererRoot: string) {
 
     return new Response("Not found", { status: 404 })
   }
+
+  const route = readerRoute(url.pathname)
+
+  if (route) return reader.handle(route, request)
 
   const file = path.resolve(rendererRoot, `.${decodeURIComponent(url.pathname)}`)
   const rel = path.relative(rendererRoot, file)
