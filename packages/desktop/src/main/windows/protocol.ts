@@ -9,8 +9,10 @@ export type ProtocolReport = (level: "warning" | "error", message: string, data:
 
 export type ExtensionAssets = (request: Request, url: URL) => Response | Promise<Response>
 
-// Ask's reader on this computer; started only when the Foldbase page looks for it.
-const reader = createReader({ record: true })
+// Ask's chat on this computer; started only when the Foldbase page looks for it.
+// Recording to the person's pharos log is off: that log only grows, so "delete forever" could not reach the words of a note
+// once they were in it. FOLDBASE_READER_RECORD=1 turns it on.
+const reader = createReader({ record: process.env.FOLDBASE_READER_RECORD === "1" })
 process.once("exit", () => reader.stop())
 
 // The entry module registers the handler the moment the first window exists, before logging is up,
