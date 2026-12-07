@@ -1,9 +1,9 @@
 import { spawn } from "node:child_process"
-import { existsSync, mkdtempSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from "node:fs"
 import { homedir, tmpdir } from "node:os"
 import path from "node:path"
 
-// The real reader for the embedded Foldbase's Ask: the core chat server (Zenodotus native/chat), run on this computer and reached
+// The chat behind the embedded Foldbase's Ask: The Fold's own chat, run on this computer and reached
 // by the page at ./reader/. It is started the first time the page looks for it, told to keep everything local before anything else is
 // passed to it. When the app is at work it records to the person's pharos log; a development run keeps a log that is removed.
 
@@ -24,12 +24,35 @@ export type ReaderOptions = {
   record?: boolean
 }
 
-export function readerPaths(env: Record<string, string | undefined>, home: string) {
-  const zenodotus = env.ZENODOTUS || path.join(home, "Downloads", "workspace", "chat-today", "zenodotus-reader")
+// The chat is The Fold's own, started by the-fold/bin/fold.mjs, the program that starts it everywhere; it finds its engine
+// beside a folder it is pointed at, so each run makes one holding links to these checkouts (as the chat's serve-reader.mjs does).
+export function readerPaths(
+  env: Record<string, string | undefined>,
+  home: string,
+  exists: (file: string) => boolean = existsSync,
+) {
+  const beside = path.join(home, "Downloads", "workspace", "chat-today")
+  const fold = env.THE_FOLD || path.join(beside, "the-fold")
+  const zenodotus = env.ZENODOTUS || path.join(beside, "zenodotus-reader")
+  const reader = path.join(beside, "penelope-reader")
   return {
-    server: path.join(zenodotus, "native", "chat", "server.mjs"),
+    server: path.join(fold, "bin", "fold.mjs"),
+    engine: path.join(zenodotus, "native", "chat", "server.mjs"),
     priors: env.KHORA_PRIORS_DIR || path.join(home, "nexus", "priors-data", "janus"),
-    pharos: env.PHAROS_HOME || path.join(zenodotus, "..", "pharos"),
+    pins: {
+      Zenodotus: zenodotus,
+      janus: path.join(beside, "janus"),
+      penelope: env.PENELOPE || (exists(reader) ? reader : path.join(beside, "penelope")),
+      pharos: path.join(beside, "pharos"),
+      khora: path.join(beside, "khora"),
+    },
+    // the table the voice's gate reads; without it the chat answers in its own words and says why
+    aux:
+      env.FOLD_SUPPORT_AUX ||
+      [
+        path.join(home, "Downloads", "workspace", "merge-2026-12-06", "Panini", "tables", "support-aux.json"),
+        path.join(beside, "Panini", "tables", "support-aux.json"),
+      ].find(exists),
   }
 }
 
@@ -45,7 +68,8 @@ export function createReader(options: ReaderOptions = {}) {
   const call = options.fetch ?? fetch
   const wait = options.wait ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)))
   const port = options.port ?? Number(env.READER_PORT || 4871)
-  const paths = readerPaths(env, options.home ?? homedir())
+  const paths = readerPaths(env, options.home ?? homedir(), exists)
+  const needed = [paths.server, paths.engine, paths.priors, ...Object.values(paths.pins)]
   const door = (route: string, init?: RequestInit) => call(`http://127.0.0.1:${port}${route}`, init)
   let child: ReturnType<typeof spawn> | undefined
   let log: string | undefined
@@ -62,22 +86,25 @@ export function createReader(options: ReaderOptions = {}) {
   }
 
   const begin = async () => {
-    if (![paths.server, paths.priors, paths.pharos].every(exists)) return false
-    // The app at work keeps its record: the reader's own default log under ~/.pharos, which is never removed here.
-    // A development or test run keeps a log of its own that goes when it ends.
-    log = options.record ? undefined : mkdtempSync(path.join(tmpdir(), "ask-reader-"))
-    const scratch = log ? { CHAT_PHAROS_DIR: log, PHAROS: path.join(log, "gate") } : {}
+    if (!needed.every(exists)) return false
+    // One folder per run: the links The Fold resolves its engine through, and (unless the app is at work) the log.
+    log = mkdtempSync(path.join(tmpdir(), "ask-reader-"))
+    for (const [name, at] of Object.entries(paths.pins)) symlinkSync(at, path.join(log, name))
+    mkdirSync(path.join(log, "base"))
+    // The app at work keeps its record where The Fold records (~/.pharos), which is never removed here: only the run folder is.
+    const scratch = options.record ? {} : { CHAT_PHAROS_DIR: path.join(log, "log"), PHAROS: path.join(log, "gate") }
     child = (options.start ?? spawn)(options.execPath ?? process.execPath, [paths.server], {
       stdio: "ignore",
       env: {
         ...env,
-        ELECTRON_RUN_AS_NODE: "1",
-        PORT: String(port),
         ...scratch,
+        ELECTRON_RUN_AS_NODE: "1",
+        FOLD_PORT: String(port),
+        FOLD_PINS_FROM: path.join(log, "base"),
         KHORA_PRIORS_DIR: paths.priors,
-        PHAROS_HOME: paths.pharos,
-        HL_DOOR: "http://127.0.0.1:1",
-        FOLD_PHRASES: "1",
+        FOLD_MOUTH: env.FOLD_MOUTH || env.ASK_MOUTH || "gemma2:2b",
+        FOLD_MOUTH_ASKED: "1",
+        ...(paths.aux ? { FOLD_SUPPORT_AUX: paths.aux } : {}),
       },
     })
     child.on?.("exit", () => {
@@ -119,7 +146,7 @@ export function createReader(options: ReaderOptions = {}) {
       // at once, that it is not here yet, so it answers by quoting and finds the reader the next time it looks.
       if (up !== true) {
         if (!ready) {
-          if (![paths.server, paths.priors, paths.pharos].every(exists)) return new Response(null, { status: 404 })
+          if (!needed.every(exists)) return new Response(null, { status: 404 })
           ready = begin().then((ok) => {
             up = ok
             if (!ok) ready = undefined
