@@ -4,6 +4,7 @@ import { setPinchZoomEnabled, webviewZoom } from "../window/zoom"
 import { windowFullscreen } from "../window/fullscreen"
 import { DragCancelEvent } from "../../shared/ipc-transport"
 import { createExtensionBridge } from "../extensions"
+import { createDesktopBrowser } from "./browser"
 import { createDesktopFiles } from "./files"
 import { createDesktopMenuAction } from "./menu"
 import { createDesktopNotify } from "./notifications"
@@ -48,13 +49,7 @@ export function createDesktopPlatform(api: ElectronAPI, windowState: DesktopWind
       return api.checkAppExists(appName)
     },
     extensions: createExtensionBridge(),
-    hostBrowser: {
-      open: (input) => api.hostBrowserOpen(input),
-      bounds: (bounds) => api.hostBrowserBounds(bounds),
-      navigate: (action) => api.hostBrowserNavigate(action),
-      state: () => api.hostBrowserState(),
-      close: () => api.hostBrowserClose(),
-    },
+    hostBrowser: createDesktopBrowser(api),
     hostFetchText: (url) => api.hostFetchText(url),
     hostTranscribe: {
       available: () => api.hostTranscribeAvailable(),

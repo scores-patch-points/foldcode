@@ -51,6 +51,11 @@ export class ExtensionsChanged extends Schema.TaggedClass<ExtensionsChanged>()("
   list: Schema.Array(ExtensionInstalled),
 }) {}
 
+// What happened to a page in the browser (a title, a download, a permission asked for): JSON of main/host/browser.ts BrowserEvent, which the Foldbase app's screen reads.
+export class HostBrowserEvent extends Schema.TaggedClass<HostBrowserEvent>()("HostBrowserEvent", {
+  body: Schema.String,
+}) {}
+
 export class ExtensionMenubarItemsChanged extends Schema.TaggedClass<ExtensionMenubarItemsChanged>()(
   "ExtensionMenubarItemsChanged",
   { items: Schema.Array(ExtensionMenubarItem) },
@@ -68,6 +73,7 @@ export const DesktopEvent = Schema.Union([
   ExtensionAvailable,
   ExtensionsChanged,
   ExtensionMenubarItemsChanged,
+  HostBrowserEvent,
 ])
 
 export type DesktopEvent = Schema.Schema.Type<typeof DesktopEvent>

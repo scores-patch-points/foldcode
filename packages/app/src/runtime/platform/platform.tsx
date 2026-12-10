@@ -31,6 +31,66 @@ export type FatalRendererErrorLog = {
   os?: DesktopOS
 }
 
+/** What the host says about a page that changed; each field is present only when it changed. */
+export type HostBrowserPatch = {
+  readonly url?: string
+  readonly title?: string
+  readonly loading?: boolean
+  readonly error?: string | null
+  readonly canBack?: boolean
+  readonly canForward?: boolean
+  readonly icon?: string | null
+  readonly audible?: boolean
+  readonly muted?: boolean
+  readonly zoom?: number
+}
+
+export type HostBrowserDownload = {
+  readonly id: string
+  readonly name: string
+  readonly url: string
+  readonly received: number
+  readonly total: number
+  readonly state: "progress" | "done" | "failed" | "cancelled"
+}
+
+/** What happens in the browser, as it happens: the screen (app/browser-ui.mjs) reads these. */
+export type HostBrowserEvent =
+  | { readonly t: "tab"; readonly id: string; readonly patch: HostBrowserPatch }
+  | { readonly t: "open"; readonly url: string; readonly background: boolean }
+  | { readonly t: "closed"; readonly id: string }
+  | { readonly t: "permission"; readonly id: string; readonly origin: string; readonly permission: string; readonly request: string }
+  | { readonly t: "download"; readonly item: HostBrowserDownload }
+  | { readonly t: "found"; readonly id: string; readonly active: number; readonly matches: number }
+  | { readonly t: "command"; readonly name: string; readonly arg?: number | string }
+
+/** A host for the Foldbase app's browser screen (app/browser-core.mjs, "the host contract"): events come back as they happen through `subscribe`. */
+export type HostBrowser = {
+  readonly features: readonly string[]
+  readonly surface: true
+  readonly about: readonly string[]
+  open(tab: { id: string; url: string; private: boolean }): Promise<void>
+  close(id: string): Promise<void>
+  show(id: string | null): Promise<void>
+  bounds(bounds: { x: number; y: number; width: number; height: number; visible: boolean }): Promise<void>
+  navigate(id: string, url: string): Promise<void>
+  action(
+    id: string,
+    action: "back" | "forward" | "reload" | "hardReload" | "stop" | "mute" | "unmute",
+  ): Promise<void>
+  find(id: string, text: string, options: { forward: boolean; next?: boolean }): Promise<void>
+  findStop(id: string): Promise<void>
+  zoom(id: string, direction: "in" | "out" | "reset", factor: number): Promise<void>
+  print(id: string): Promise<void>
+  answer(request: string, allow: boolean): Promise<void>
+  download(id: string, action: "cancel" | "open" | "show"): Promise<void>
+  clear(what: { cookies: boolean; cache: boolean }): Promise<void>
+  configure(settings: { keep: boolean }): Promise<void>
+  subscribe(listener: (event: HostBrowserEvent) => void): () => void
+  /** The screen that showed these pages is gone: close them all. */
+  dispose(): Promise<void>
+}
+
 type PlatformBase = {
   /** App version */
   version?: string
@@ -105,24 +165,10 @@ type PlatformBase = {
   }
 
   /**
-   * The Browser tool (desktop only): one page view per window, drawn by the desktop app over the box the tool lays out. Pages keep nothing:
-   * their cookies and storage are in memory and dropped on close.
+   * The browser the Foldbase app shows (desktop only): the Foldbase app's own screen (app/browser-ui.mjs) asks this host for pages, one native Chromium view
+   * per tab, laid over the box the screen leaves for it. The contract is documented where the screen is, in app/browser-core.mjs.
    */
-  hostBrowser?: {
-    open(input: string): Promise<void>
-    bounds(bounds: { x: number; y: number; width: number; height: number; visible: boolean }): Promise<void>
-    navigate(action: "back" | "forward" | "reload" | "stop"): Promise<void>
-    state(): Promise<{
-      open: boolean
-      url: string
-      title: string
-      loading: boolean
-      canBack: boolean
-      canForward: boolean
-      error?: string
-    }>
-    close(): Promise<void>
-  }
+  hostBrowser?: HostBrowser
 
   /** Webview zoom level (desktop only) */
   webviewZoom?: Accessor<number>
