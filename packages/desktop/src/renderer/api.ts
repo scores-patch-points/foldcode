@@ -21,11 +21,21 @@ const toArrayBuffer = (value: Uint8Array) =>
 const seeded = window.electron.storageSnapshot.then((snapshot) => new Map(Object.entries(snapshot)))
 
 export const api: ElectronAPI = {
-  hostBrowserOpen: (input) => invoke("HostBrowserOpen", { input }),
+  hostBrowserOpen: (tab) => invoke("HostBrowserOpen", tab),
+  hostBrowserClose: (id) => invoke("HostBrowserClose", { id }),
+  hostBrowserShow: (id) => invoke("HostBrowserShow", { id }),
   hostBrowserBounds: (bounds) => invoke("HostBrowserBounds", bounds),
-  hostBrowserNavigate: (action) => invoke("HostBrowserNavigate", { action }),
-  hostBrowserState: () => invoke("HostBrowserState"),
-  hostBrowserClose: () => invoke("HostBrowserClose"),
+  hostBrowserNavigate: (id, url) => invoke("HostBrowserNavigate", { id, url }),
+  hostBrowserAction: (id, action) => invoke("HostBrowserAction", { id, action }),
+  hostBrowserFind: (id, text, forward, next) => invoke("HostBrowserFind", { id, text, forward, next }),
+  hostBrowserZoom: (id, factor) => invoke("HostBrowserZoom", { id, factor }),
+  hostBrowserAnswer: (request, allow) => invoke("HostBrowserAnswer", { request, allow }),
+  hostBrowserDownload: (id, action) => invoke("HostBrowserDownload", { id, action }),
+  hostBrowserClear: (cookies, cache) => invoke("HostBrowserClear", { cookies, cache }),
+  hostBrowserConfigure: (keep) => invoke("HostBrowserConfigure", { keep }),
+  hostBrowserDispose: () => invoke("HostBrowserDispose"),
+  // The event body is JSON the main process wrote from a HostBrowserEvent (main/host/browser.ts); nothing else writes to this event.
+  onHostBrowserEvent: (cb) => listen("HostBrowserEvent", (event) => cb(JSON.parse(event.body))),
   hostFetchText: (url) => invoke("HostFetchText", { url }),
   hostTranscribeAvailable: () =>
     invoke("HostTranscribeAvailable").then((r) => ({ available: r.available, missing: [...r.missing] })),

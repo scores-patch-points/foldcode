@@ -1,3 +1,4 @@
+import type { HostBrowserEvent } from "@opencode/app/desktop"
 import type { DesktopMenuAction } from "@opencode/app/desktop-menu"
 import type { DesktopNativeBundle } from "@opencode/app/i18n/desktop-native"
 import type { WindowBootstrap } from "../shared/window-bootstrap"
@@ -12,22 +13,24 @@ import type {
   TitlebarTheme,
 } from "../shared/ipc-contract"
 
-export type HostBrowserState = {
-  open: boolean
-  url: string
-  title: string
-  loading: boolean
-  canBack: boolean
-  canForward: boolean
-  error?: string
-}
-
 export type ElectronAPI = {
-  hostBrowserOpen(input: string): Promise<void>
+  hostBrowserOpen(tab: { id: string; url: string; private: boolean }): Promise<void>
+  hostBrowserClose(id: string): Promise<void>
+  hostBrowserShow(id: string): Promise<void>
   hostBrowserBounds(bounds: { x: number; y: number; width: number; height: number; visible: boolean }): Promise<void>
-  hostBrowserNavigate(action: "back" | "forward" | "reload" | "stop"): Promise<void>
-  hostBrowserState(): Promise<HostBrowserState>
-  hostBrowserClose(): Promise<void>
+  hostBrowserNavigate(id: string, url: string): Promise<void>
+  hostBrowserAction(
+    id: string,
+    action: "back" | "forward" | "reload" | "hardReload" | "stop" | "mute" | "unmute" | "print" | "findStop",
+  ): Promise<void>
+  hostBrowserFind(id: string, text: string, forward: boolean, next: boolean): Promise<void>
+  hostBrowserZoom(id: string, factor: number): Promise<void>
+  hostBrowserAnswer(request: string, allow: boolean): Promise<void>
+  hostBrowserDownload(id: string, action: "cancel" | "open" | "show"): Promise<void>
+  hostBrowserClear(cookies: boolean, cache: boolean): Promise<void>
+  hostBrowserConfigure(keep: boolean): Promise<void>
+  hostBrowserDispose(): Promise<void>
+  onHostBrowserEvent(cb: (event: HostBrowserEvent) => void): () => void
   hostFetchText(url: string): Promise<{ status: number; contentType: string; body: string }>
   hostTranscribeAvailable(): Promise<{ available: boolean; missing: string[] }>
   hostTranscribeStart(bytes: Uint8Array<ArrayBuffer>, lang: string): Promise<{ job?: string; reason?: string }>

@@ -1,7 +1,7 @@
 import { useNavigate } from "@solidjs/router"
 
-// Code and Browser are tools inside Foldbase. Every page of it starts with the way back, in the same breadcrumb form the Foldbase app uses.
-export function CodeBreadcrumb(props: { name?: string }) {
+// Code is a tool inside Foldbase. Every page of it starts with the way back, in the same breadcrumb form the Foldbase app uses.
+export function CodeBreadcrumb() {
   const navigate = useNavigate()
 
   return (
@@ -29,7 +29,7 @@ export function CodeBreadcrumb(props: { name?: string }) {
       </button>
       <span aria-hidden="true">›</span>
       <span class="px-1 text-v2-text-text-base" aria-current="page">
-        {props.name ?? "Code"}
+        Code
       </span>
     </nav>
   )
