@@ -1,0 +1,487 @@
+[
+ {
+  "rule": "sibling",
+  "file": "fold-door.sh",
+  "text": "stack=\"$here/../khora\""
+ },
+ {
+  "rule": "url",
+  "file": "fold-door.sh",
+  "text": "stack_url=\"${FOLD_STACK_URL:-https://github.com/scores-patch-points/khora.git}\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/performance/timeline/home-session-index.fixture.ts",
+  "text": "directory: `/Users/dev/repos/${name}`,"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/session-summary.spec.ts",
+  "text": "const home = \"/home/remote/.config/opencode\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings-wsl.spec.ts",
+  "text": "const directory = \"/home/ubuntu/project\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings-wsl.spec.ts",
+  "text": "const directory = \"/home/ubuntu/project\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings-wsl.spec.ts",
+  "text": "const directory = \"/home/box/project\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings-wsl.spec.ts",
+  "text": "const directory = \"/home/box/project\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings.spec.ts",
+  "text": "{ type: \"document\", path: \"/home/test/.config/opencode/opencode.jsonc\", info: { shell: \"/bin/zsh\" } },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/e2e/regression/settings.spec.ts",
+  "text": "{ type: \"directory\", path: \"/home/test/.config/opencode\" },"
+ },
+ {
+  "rule": "dependency",
+  "file": "packages/app/package.json",
+  "text": "ghostty-web: github:anomalyco/ghostty-web#83c0a07b8628b748aed073b232cb4b52a6ca11c1"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/app/scripts/copy-foldbase-app.ts",
+  "text": "const cache = join(root, \"node_modules\", \".cache\", \"eodb\")"
+ },
+ {
+  "rule": "url",
+  "file": "packages/app/scripts/copy-foldbase-app.ts",
+  "text": "else await $`git clone --depth 1 https://github.com/scores-patch-points/eodb.git ${cache}`.quiet()"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/composer/request.test.ts",
+  "text": "{ dir: \"/home/user/project\", path: \"src/app.ts\", uri: \"file:///home/user/project/src/app.ts\" },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "expect(Persist.workspace(\"/home/luke/repo\", \"vcs\").workspaceStorageAliases).toBeUndefined()"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "expect(a.storage).not.toBe(Persist.workspace(\"/home/luke/repo\", \"prompt\").storage)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "const local = Persist.serverWorkspace(ServerScope.local, \"/home/luke/repo\", \"prompt\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "const windows = Persist.serverWorkspace(\"https://windows.example\" as ServerScope, \"/home/luke/repo\", \"prompt\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "const debian = Persist.serverWorkspace(\"https://debian.example\" as ServerScope, \"/home/luke/repo\", \"prompt\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/runtime/persistence/storage.test.ts",
+  "text": "expect(local).toEqual(Persist.workspace(\"/home/luke/repo\", \"prompt\"))"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "toggleHomeProjectSelection(undefined, serverKey(\"https://debian.example\"), \"/home/luke/repos/amazon\"),"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "directory: \"/home/luke/repos/amazon\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "{ server: serverKey(\"https://windows.example\"), directory: \"/home/luke/repos/amazon\" },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "\"/home/luke/repos/amazon\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": ").toEqual({ server: serverKey(\"https://debian.example\"), directory: \"/home/luke/repos/amazon\" })"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "{ server: serverKey(\"https://debian.example\"), directory: \"/home/luke/repos/amazon\" },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/shell/layout/helpers.test.ts",
+  "text": "\"/home/luke/repos/amazon\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"/home/luke\", \"README.md\", \"/home/luke/README.md\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expect(selectedTreePath(\"/home/luke/repo\", \"src/\", \"directory\")).toBe(\"/home/luke/repo/src\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expect(selectedTreePath(\"/home/luke/repo\", \"src/index.ts\", \"file\")).toBe(\"src/index.ts\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expect(selectedTreePath(\"/home/luke/repo/src\", \"index.ts\", \"file\", \"/home/luke/repo\")).toBe(\"src/index.ts\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expect(selectedTreePath(\"/home/luke/repo\", \"src/\", \"file\")).toBeUndefined()"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"display\", displayPickerPath(\"/home/luke/repos\", \"repos\", \"/home/luke\"), \"~/repos\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"display\", displayPickerPath(\"/home/luke/repos\", \"~/repos\", \"/home/luke\"), \"~/repos\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"relative input\", pickerAbsoluteInput(\"src\", \"/home/luke\", \"/home/luke/repo\"), \"/home/luke/repo/src\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"relative input\", pickerAbsoluteInput(\"../other\", \"/home/luke\", \"/home/luke/repo\"), \"/home/luke/other\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"relative input\", pickerAbsoluteInput(\"~/.config\", \"/home/luke\", \"/home/luke/repo\"), \"/home/luke/.config\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "[\"file search\", pickerFileSearchQuery(\"/home/luke/repos\", \"/home/luke/repos/src/in\", \"/home/luke\"), \"src/in\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expected: [\"/home/luke/projects\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expected: projects.map((item) => `/home/luke/${item.path.slice(0, -1)}`),"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/app/src/workspaces/selection/domain.test.ts",
+  "text": "expected: [\"/home/luke/Documents\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/core/drizzle.config.ts",
+  "text": "url: \"/home/thdxr/.local/share/opencode/opencode.db\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/core/test/config/agent.test.ts",
+  "text": "expect(Permission.evaluate(\"external_directory\", \"/home/test/p/opencode/src/*\", permissions).effect).toBe(\"allow\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/core/test/config/agent.test.ts",
+  "text": "expect(Permission.evaluate(\"external_directory\", \"/home/test/cache/files/*\", permissions).effect).toBe(\"deny\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/core/test/config/agent.test.ts",
+  "text": "expect(permissions).not.toContainEqual({ action: \"shell\", resource: \"/home/test/private/**\", effect: \"deny\" })"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.test.ts",
+  "text": "expect(paths.server).toBe(\"/h/Downloads/workspace/chat-today/the-fold/bin/fold.mjs\")"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "const fold = env.THE_FOLD || path.join(beside, \"the-fold\")"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "priors: env.KHORA_PRIORS_DIR || path.join(home, \"nexus\", \"priors-data\", \"janus\"),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "janus: path.join(beside, \"janus\"),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "penelope: env.PENELOPE || (exists(reader) ? reader : path.join(beside, \"penelope\")),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "pharos: path.join(beside, \"pharos\"),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "khora: path.join(beside, \"khora\"),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "path.join(home, \"Downloads\", \"workspace\", \"merge-2026-12-06\", \"Panini\", \"tables\", \"support-aux.json\"),"
+ },
+ {
+  "rule": "sibling",
+  "file": "packages/desktop/src/main/host/reader.ts",
+  "text": "path.join(beside, \"Panini\", \"tables\", \"support-aux.json\"),"
+ },
+ {
+  "rule": "dependency",
+  "file": "packages/gui-extensions/package.json",
+  "text": "ghostty-web: github:anomalyco/ghostty-web#83c0a07b8628b748aed073b232cb4b52a6ca11c1"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "const roots = [\"/home/me/repo\"]"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo/out/index.html\", roots)).toBe(true)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo\", roots)).toBe(true)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo-other/x.html\", roots)).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/.aws/credentials\", roots)).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo/../.aws/credentials\", roots)).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo/out/%2e%2e/%2e%2e/.aws/credentials\", roots)).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(fileURLWithin(\"file:///home/me/repo/x.html\", [])).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(allowedDestination(\"file:///home/me/repo/x.html\")).toBe(false)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(allowedDestination(\"file:///home/me/repo/x.html\", { fileRoots: roots })).toBe(true)"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(normalizeURL(\"file:///home/me/repo/x.html\", { fileRoots: roots })).toBe(\"file:///home/me/repo/x.html\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(() => normalizeURL(\"file:///home/me/repo/x.html\")).toThrow()"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "const roots = [\"/home/me/repo\"]"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "\"file:///home/me/repo/x.html\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/browser/policy.test.ts",
+  "text": "expect(refusal(\"file:///home/me/repo/x.html\")).toBe(\"browser.address.web\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/gui-extensions/src/ssh/dialog.stories.tsx",
+  "text": "const projects = [{ worktree: \"/home/user/project\", expanded: true }]"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/session-ui/component-tests/session-timeline-notices.spec.ts",
+  "text": "const directory = `/Users/usrnk1/Developer/opencode/${\"nested-directory/\".repeat(24)}session`"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/session-ui/src/components/message-file.test.ts",
+  "text": "expect(typeLabel(\"/home/user/my.project/Makefile\", \"text/plain\", \"File\")).toBe(\"File\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/session-ui/src/timeline/timeline-row.stories.tsx",
+  "text": "location: { directory: `/Users/usrnk1/Developer/opencode/${\"nested-directory/\".repeat(24)}session` },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/src/feature-plugins/system/storybook/session-location-missing.tsx",
+  "text": "const directory = \"/Users/kit/code/open-source/opencode-workerd-profile\""
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/src/feature-plugins/system/storybook/session-location-missing.tsx",
+  "text": "{ directory: \"/Users/kit/code/open-source/opencode\" },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/src/feature-plugins/system/storybook/session-location-missing.tsx",
+  "text": "directory: \"/Users/kit/code/open-source/opencode-instruction-rename\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/mini/splash.test.ts",
+  "text": "{ width: 20, mono: false, detail: \"/home/研究/長いディレクトリ/画面/設定/界e\\u0301🙂\", metadata: \" · 界e\\u0301🙂\" },"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/mini/splash.test.ts",
+  "text": "\"/home/研究/画面/界e\\u0301🙂\","
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/prompt/autocomplete.test.ts",
+  "text": "directory: path.resolve(\"/home/user/projects\"),"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/prompt/autocomplete.test.ts",
+  "text": "expect(directoryRecentValue(\"/home/user/projects/opencode\", \"/home/user\")).toBe(\"~/projects/opencode\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/runtime.test.tsx",
+  "text": "expect(abbreviateHome(\"/home/test/project\", \"/home/test\")).toBe(\"~/project\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/runtime.test.tsx",
+  "text": "expect(abbreviateHome(\"/home/tester/project\", \"/home/test\")).toBe(\"/home/tester/project\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/tui/test/util/path-format.test.ts",
+  "text": "expect(formatPath(\"/home/test/project\", { base: \"/work\", home: \"/home/test\" })).toBe(\"~/project\")"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/util/src/path.test.ts",
+  "text": "[\"/home/user/project/README.md\", \"/home/user/project/README.md\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/util/src/path.test.ts",
+  "text": "[\"/home/user/file#name with spaces.txt\", \"/home/user/file%23name%20with%20spaces.txt\"],"
+ },
+ {
+  "rule": "absolute",
+  "file": "packages/util/src/path.test.ts",
+  "text": "[\"/home/user/文档/README.md\", \"/home/user/%E6%96%87%E6%A1%A3/README.md\"],"
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/dmd-reread-eval.mjs",
+  "text": "import { economySVD, matmul, transpose, dmd } from \"/Users/mlacy/Downloads/workspace/khora/native/kernel/dmd.js\""
+ },
+ {
+  "rule": "absolute",
+  "file": "perf/dmd-reread-eval.mjs",
+  "text": "import { economySVD, matmul, transpose, dmd } from \"/Users/mlacy/Downloads/workspace/khora/native/kernel/dmd.js\""
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/oracle/adapters.mjs",
+  "text": "const KHORA = process.env.FOLD_KHORA ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), \"../../../khora\")"
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/oracle/arms.mjs",
+  "text": "const KHORA = process.env.FOLD_KHORA ?? path.resolve(path.dirname(fileURLToPath(import.meta.url)), \"../../../khora\")"
+ },
+ {
+  "rule": "escape",
+  "file": "perf/oracle/gary-gate.mjs",
+  "text": "const ORGANS = process.env.FOLD_KHORA_ORGANS ?? path.resolve(HERE, \"../../../khora/native/organs\")"
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/oracle/gary-gate.mjs",
+  "text": "const ORGANS = process.env.FOLD_KHORA_ORGANS ?? path.resolve(HERE, \"../../../khora/native/organs\")"
+ },
+ {
+  "rule": "escape",
+  "file": "perf/oracle/oracle.test.mjs",
+  "text": "import { selectPrompt, parseSelection, referentsOf, beingsOf, sealedEnabled } from \"../../../khora/opencode-sealed.mjs\""
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/oracle/oracle.test.mjs",
+  "text": "import { selectPrompt, parseSelection, referentsOf, beingsOf, sealedEnabled } from \"../../../khora/opencode-sealed.mjs\""
+ },
+ {
+  "rule": "escape",
+  "file": "perf/oracle/oracle.test.mjs",
+  "text": "import * as TR from \"../../../khora/opencode-trail.mjs\""
+ },
+ {
+  "rule": "sibling",
+  "file": "perf/oracle/oracle.test.mjs",
+  "text": "import * as TR from \"../../../khora/opencode-trail.mjs\""
+ }
+]
